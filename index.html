@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Formandos — Educ Centro de Ensino</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root {
+      --escola-laranja: #ff6b00;
+      --escola-laranja-hover: #e05e00;
+      --escola-ouro: #d4af37;
+      --escola-creme: #fffdf5;
+      --escola-preto: #1a1a1a;
+      --escola-cinza-claro: #f4f5f7;
+      --escola-cinza-escuro: #4a4a4a;
+      --verde-ok: #2e7d32;
+      --vermelho-pend: #c62828;
+    }
+
+    body {
+      background-color: var(--escola-cinza-claro);
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: var(--escola-preto);
+      padding: 18px 12px 40px;
+    }
+
+    .oculto { display: none !important; }
+
+    .container-educ {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    .card-sistema {
+      background: #ffffff;
+      border-radius: 14px;
+      border-top: 6px solid var(--escola-laranja);
+      box-shadow: 0 8px 26px rgba(0,0,0,0.08);
+      padding: 26px;
+    }
+
+    .topbar-educ {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      border-bottom: 2px solid #f0ece0;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-box img {
+      height: 52px;
+      width: auto;
+    }
+
+    .brand-box h3 {
+      margin: 0;
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: var(--escola-preto);
+      letter-spacing: -0.3px;
+    }
+
+    .brand-box small {
+      color: var(--escola-cinza-escuro);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .btn-educ-primary {
+      background: linear-gradient(145deg, #ff7e21, #e65c00);
+      color: #fff !important;
+      border: none;
+      font-weight: 700;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn-educ-primary:hover {
+      background: linear-gradient(145deg, #e65c00, #cc5200);
+      transform: translateY(-1px);
+    }
+
+    .btn-educ-ouro {
+      background: linear-gradient(145deg, #e6c656, #c9a227);
+      color: #1a1a1a !important;
+      border: none;
+      font-weight: 700;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn-educ-ouro:hover {
+      background: linear-gradient(145deg, #d4af37, #b5911f);
+      transform: translateY(-1px);
+    }
+
+    .btn-educ-dark {
+      background: var(--escola-preto);
+      color: #fff !important;
+      border: none;
+      font-weight: 700;
+      border-radius: 8px;
+    }
+    .btn-educ-dark:hover {
+      background: #333;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--escola-laranja);
+      box-shadow: 0 0 0 0.2rem rgba(255, 107, 0, 0.22);
+    }
+
+    /* ÁREA ABERTA - CONSULTA */
+    .hero-consulta {
+      background: linear-gradient(135deg, #fffdf5 0%, #fff4e8 100%);
+      border: 1px solid #f2dfb3;
+      border-left: 5px solid var(--escola-ouro);
+      border-radius: 12px;
+      padding: 26px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .hero-consulta h4 {
+      font-weight: 800;
+      color: var(--escola-preto);
+      margin-bottom: 6px;
+    }
+
+    .hero-consulta p {
+      color: #555;
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .search-public-box {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .card-consulta-aluno {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-left: 6px solid var(--escola-laranja);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+      animation: fadeSlide 0.25s ease-out;
+    }
+    .card-consulta-aluno.fase-entregue { border-left-color: var(--verde-ok); }
+    .card-consulta-aluno.fase-pendencia { border-left-color: var(--escola-ouro); }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fase-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .fase-badge.finalizaram { background: #fff3cd; color: #7a5800; border: 1px solid #e6c656; }
+    .fase-badge.formar { background: #ffe8d6; color: #b84a00; border: 1px solid #ffb37b; }
+    .fase-badge.entregues { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .check-pill.ok {
+      background: #edf7ed;
+      color: #1e6b23;
+      border-color: #b7dfb9;
+    }
+    .check-pill.pend {
+      background: #ffebee;
+      color: #b71c1c;
+      border-color: #f5b7b1;
+    }
+    .check-pill.neutro {
+      background: #f1f3f5;
+      color: #495057;
+      border-color: #dee2e6;
+    }
+
+    .info-mini-box {
+      background: #fafbfc;
+      border: 1px solid #eceef2;
+      border-radius: 8px;
+      padding: 10px 14px;
+      height: 100%;
+    }
+    .info-mini-box small {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #6c757d;
+      margin-bottom: 2px;
+    }
+    .info-mini-box strong {
+      font-size: 0.88rem;
+      color: var(--escola-preto);
+    }
+
+    .obs-destaque {
+      background: var(--escola-creme);
+      border: 1px dashed var(--escola-ouro);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      color: #333;
+      margin-top: 12px;
+    }
+
+    /* ÁREA RESTRITA - KPIs E TABELA */
+    .kpi-card {
+      background: #fff;
+      border: 1px solid #ebe6d5;
+      border-top: 4px solid var(--escola-laranja);
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: center;
+      height: 100%;
+    }
+    .kpi-card.ouro { border-top-color: var(--escola-ouro); background: #fffdf5; }
+    .kpi-card.verde { border-top-color: var(--verde-ok); }
+    .kpi-card.vermelho { border-top-color: var(--vermelho-pend); }
+    .kpi-card.preto { border-top-color: var(--escola-preto); }
+    .kpi-num { font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
+    .kpi-lbl { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #6c757d; margin-top: 4px; }
+
+    .nav-pills-educ .nav-link {
+      color: var(--escola-cinza-escuro);
+      font-weight: 700;
+      font-size: 0.84rem;
+      border-radius: 8px;
+      padding: 7px 14px;
+      border: 1px solid #e0e0e0;
+      background: #fff;
+      cursor: pointer;
+    }
+    .nav-pills-educ .nav-link.active {
+      background: var(--escola-laranja);
+      color: #fff;
+      border-color: var(--escola-laranja);
+    }
+
+    .table-gestao th {
+      background: var(--escola-preto);
+      color: #fff;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .table-gestao td {
+      font-size: 0.8rem;
+      vertical-align: middle;
+    }
+
+    /* MODAIS CUSTOMIZADOS */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 20, 0.62);
+      backdrop-filter: blur(3px);
+      z-index: 1050;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 960px;
+      max-height: 92vh;
+      border-radius: 14px;
+      border-top: 6px solid var(--escola-laranja);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: fadeSlide 0.2s ease-out;
+    }
+    .modal-box.pequeno { max-width: 420px; }
+    .modal-header-custom {
+      padding: 14px 20px;
+      background: var(--escola-creme);
+      border-bottom: 1px solid #efe6c2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body-custom {
+      padding: 18px 22px;
+      overflow-y: auto;
+    }
+    .modal-footer-custom {
+      padding: 12px 20px;
+      background: #f8f9fa;
+      border-top: 1px solid #e3e6eb;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .sec-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--escola-laranja);
+      border-bottom: 1px solid #f0e3c0;
+      padding-bottom: 4px;
+      margin: 14px 0 10px;
+    }
+
+    /* CHECKLIST CLICÁVEL */
+    .check-card {
+      border: 1.5px solid #dee2e6;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      transition: all 0.15s ease;
+    }
+    .check-card.is-ok {
+      border-color: #2e7d32;
+      background: #f2fbf2;
+    }
+    .check-card.is-pend {
+      border-color: #c62828;
+      background: #fff5f5;
+    }
+    .check-card label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #444;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .swal2-container { z-index: 10050 !important; }
+  </style>
+</head>
+<body>
+
+<div class="container-educ">
+  <div class="card-sistema">
+
+    <!-- CABEÇALHO UNIFICADO -->
+    <div class="topbar-educ">
+      <div class="brand-box">
+        <img src="https://i.postimg.cc/C1f9w1td/01452.png" alt="Educ Centro de Ensino">
+        <div>
+          <h3>Portal de Formandos</h3>
+          <small>Educ Centro de Ensino • Acompanhamento de Formatura e Certificados</small>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span id="badgeColaborador" class="badge bg-dark px-3 py-2 oculto"></span>
+        <button id="btnIrRestrita" class="btn btn-educ-dark btn-sm px-3 py-2" onclick="abrirModalLogin()">
+          <i class="fas fa-lock me-1"></i> Área Restrita (Gestão)
+        </button>
+        <button id="btnVoltarConsulta" class="btn btn-outline-secondary btn-sm fw-bold px-3 py-2 oculto" onclick="alternarParaAreaAberta()">
+          <i class="fas fa-search me-1"></i> Área de Consulta
+        </button>
+        <button id="btnSairRestrita" class="btn btn-danger btn-sm fw-bold px-3 py-2 oculto" onclick="sairRestrita()">
+          <i class="fas fa-sign-out-alt me-1"></i> Sair
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         ÁREA 1: ÁREA ABERTA — CONSULTA POR NOME OU MATRÍCULA
+         ============================================================ -->
+    <div id="areaAberta">
+      <div class="hero-consulta">
+        <h4><i class="fas fa-graduation-cap text-warning me-2"></i> Consulta de Situação do Formando</h4>
+        <p>Pesquise pelo <b>nome do aluno</b> ou número da <b>matrícula</b> para verificar pendências, situação do certificado, datas previstas e observações.</p>
+
+        <div class="search-public-box">
+          <div class="input-group input-group-lg shadow-sm">
+            <input type="text" id="inputBuscaPublica" class="form-control border-warning" placeholder="Digite o nome ou a matrícula (Ex: 1620 ou Maria)..." onkeypress="if(event.key==='Enter') realizarConsultaPublica()">
+            <button class="btn btn-educ-primary px-4" id="btnConsultaPublica" onclick="realizarConsultaPublica()">
+              <i class="fas fa-search me-1"></i> Consultar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resultadoConsultaPublica">
+        <div class="text-center text-muted py-4">
+          <i class="fas fa-id-card-alt fa-3x mb-2 opacity-25"></i>
+          <p class="mb-0">Informe um nome ou matrícula acima para consultar a situação.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         ÁREA 2: ÁREA RESTRITA — GESTÃO COMPLETA E CONFIGURAÇÃO
+         ============================================================ -->
+    <div id="areaRestrita" class="oculto">
+
+      <!-- KPIs -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md">
+          <div class="kpi-card preto">
+            <div class="kpi-num" id="kpiTotal">0</div>
+            <div class="kpi-lbl">Total na Lista</div>
+          </div>
+        </div>
+        <div class="col-6 col-md">
+          <div class="kpi-card ouro">
+            <div class="kpi-num text-warning" id="kpiFinalizaram">0</div>
+            <div class="kpi-lbl">Finalizaram / Pend.</div>
+          </div>
+        </div>
+        <div class="col-6 col-md">
+          <div class="kpi-card">
+            <div class="kpi-num" style="color: var(--escola-laranja);" id="kpiTurmaFormar">0</div>
+            <div class="kpi-lbl">Turma p/ Formar</div>
+          </div>
+        </div>
+        <div class="col-6 col-md">
+          <div class="kpi-card verde">
+            <div class="kpi-num text-success" id="kpiEntregues">0</div>
+            <div class="kpi-lbl">Certif. Entregues</div>
+          </div>
+        </div>
+        <div class="col-12 col-md">
+          <div class="kpi-card vermelho">
+            <div class="kpi-num text-danger" id="kpiComPendencias">0</div>
+            <div class="kpi-lbl">Com Pendências</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRA DE AÇÕES -->
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 p-3 rounded border" style="background: #fafbfc;">
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-educ-primary btn-sm px-3 py-2" onclick="abrirModalImportarNotas()">
+            <i class="fas fa-user-plus me-1"></i> Puxar Aluno do Notas
+          </button>
+          <button class="btn btn-educ-ouro btn-sm px-3 py-2" id="btnSyncCert" onclick="sincronizarCertificados()">
+            <i class="fas fa-sync-alt me-1"></i> Sincronizar Certificados
+          </button>
+          <button class="btn btn-outline-dark btn-sm fw-bold px-3 py-2" onclick="carregarListaGestao()">
+            <i class="fas fa-redo me-1"></i> Atualizar Lista
+          </button>
+          <button class="btn btn-success btn-sm fw-bold px-3 py-2" onclick="exportarCSV()">
+            <i class="fas fa-file-excel me-1"></i> Exportar Excel
+          </button>
+        </div>
+
+        <div style="min-width: 260px; flex-grow: 1; max-width: 380px;">
+          <input type="text" id="filtroGestao" class="form-control form-control-sm" placeholder="🔍 Filtrar por nome, matrícula, curso ou nº cert..." oninput="renderizarTabelaGestao()">
+        </div>
+      </div>
+
+      <!-- ABAS DE FILTRO -->
+      <ul class="nav nav-pills nav-pills-educ gap-2 mb-3">
+        <li class="nav-item"><a class="nav-link active" id="tab_TODOS" onclick="mudarFiltroAba('TODOS')">Todos</a></li>
+        <li class="nav-item"><a class="nav-link" id="tab_FINALIZARAM" onclick="mudarFiltroAba('FINALIZARAM')">Finalizaram</a></li>
+        <li class="nav-item"><a class="nav-link" id="tab_TURMA" onclick="mudarFiltroAba('TURMA QUE VAI SE FORMAR')">Turma que vai se Formar</a></li>
+        <li class="nav-item"><a class="nav-link" id="tab_ENTREGUES" onclick="mudarFiltroAba('CERTIFICADOS ENTREGUES')">Certificados Entregues</a></li>
+        <li class="nav-item"><a class="nav-link" id="tab_PENDENTES" onclick="mudarFiltroAba('PENDENTES')">⚠️ Com Pendências</a></li>
+      </ul>
+
+      <!-- TABELA DE GESTÃO -->
+      <div class="table-responsive border rounded shadow-sm" style="max-height: 540px;">
+        <table class="table table-hover table-striped table-gestao mb-0">
+          <thead class="sticky-top">
+            <tr>
+              <th>Matrícula</th>
+              <th>Aluno(a) / Curso</th>
+              <th>Fase (Aba)</th>
+              <th>Check-in / Pendências</th>
+              <th>Certificado (FL / Nº / Impr.)</th>
+              <th>Produção & Entrega</th>
+              <th>Datas (Colação / Dispensa)</th>
+              <th>Observações</th>
+              <th class="text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyGestao">
+            <tr><td colspan="9" class="text-center py-4 text-muted">Carregando registros...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL DE LOGIN — ÁREA RESTRITA
+     ============================================================ -->
+<div id="modalLogin" class="modal-overlay oculto">
+  <div class="modal-box pequeno">
+    <div class="modal-header-custom">
+      <h6 class="fw-bold m-0"><i class="fas fa-lock text-warning me-2"></i> Acesso à Área Restrita</h6>
+      <button type="button" class="btn-close" onclick="fecharModalLogin()"></button>
+    </div>
+    <div class="modal-body-custom">
+      <p class="small text-muted mb-3">Informe seu código de colaborador da Educ para editar registros, datas e pendências.</p>
+      <label class="form-label fw-bold small">Código do Colaborador:</label>
+      <input type="password" id="inputCodigoLogin" class="form-control mb-2" placeholder="Digite o código" onkeypress="if(event.key==='Enter') realizarLogin()">
+      <div id="msgErroLogin" class="text-danger small fw-bold"></div>
+    </div>
+    <div class="modal-footer-custom">
+      <button class="btn btn-sm btn-secondary fw-bold" onclick="fecharModalLogin()">Cancelar</button>
+      <button class="btn btn-sm btn-educ-primary px-4" onclick="realizarLogin()">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL DE EDIÇÃO / INCLUSÃO DE FORMANDO
+     ============================================================ -->
+<div id="modalEdicao" class="modal-overlay oculto">
+  <div class="modal-box">
+    <div class="modal-header-custom">
+      <div>
+        <h5 class="fw-bold m-0" id="tituloModalEdicao"><i class="fas fa-user-graduate text-warning me-2"></i> Ficha do Formando</h5>
+        <small class="text-muted" id="subtituloModalEdicao">Edição completa de pendências, certificado e entrega</small>
+      </div>
+      <button type="button" class="btn-close" onclick="fecharModalEdicao()"></button>
+    </div>
+
+    <div class="modal-body-custom">
+      <!-- DADOS CADASTRAIS -->
+      <div class="sec-title mt-0"><i class="fas fa-id-card me-1"></i> 1. Dados do Aluno (Vindos do Notas)</div>
+      <div class="row g-2">
+        <div class="col-md-2">
+          <label class="form-label fw-bold small mb-1">Matrícula *</label>
+          <input type="text" id="edMatricula" class="form-control form-control-sm fw-bold">
+        </div>
+        <div class="col-md-5">
+          <label class="form-label fw-bold small mb-1">Nome Completo *</label>
+          <input type="text" id="edNome" class="form-control form-control-sm fw-bold">
+        </div>
+        <div class="col-md-5">
+          <label class="form-label fw-bold small mb-1">Pacote / Curso</label>
+          <input type="text" id="edPacote" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">CPF do Aluno</label>
+          <input type="text" id="edCpfAluno" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-bold small mb-1">Responsável Legal</label>
+          <input type="text" id="edResponsavel" class="form-control form-control-sm" placeholder="Próprio Aluno">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">CPF Responsável</label>
+          <input type="text" id="edCpfResp" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-bold small mb-1">Sit. Matrícula</label>
+          <input type="text" id="edStatusMat" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">Data Início Curso</label>
+          <input type="date" id="edDataIni" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">Data Fim Curso</label>
+          <input type="date" id="edDataFim" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-bold small mb-1 text-danger">Fase / Aba na Planilha *</label>
+          <select id="edAba" class="form-select form-select-sm fw-bold border-warning">
+            <option value="FINALIZARAM">FINALIZARAM (Com Pendências / Aguardando)</option>
+            <option value="TURMA QUE VAI SE FORMAR">TURMA QUE VAI SE FORMAR (Liberado)</option>
+            <option value="CERTIFICADOS ENTREGUES">CERTIFICADOS ENTREGUES (Concluído)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- CHECK-IN DE PENDÊNCIAS -->
+      <div class="sec-title"><i class="fas fa-tasks me-1"></i> 2. Check-in de Conferência e Pendências</div>
+      <div class="row g-2">
+        <div class="col-md-4">
+          <div class="check-card" id="cardCheckDados">
+            <label>Dados do Aluno e Responsável</label>
+            <select id="edCheckDados" class="form-select form-select-sm fw-bold" onchange="atualizarCorChecks()">
+              <option value="OK">✅ OK</option>
+              <option value="Pendente">⚠️ Pendente</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="check-card" id="cardCheckParcelas">
+            <label>Parcelas em Aberto</label>
+            <select id="edCheckParcelas" class="form-select form-select-sm fw-bold" onchange="atualizarCorChecks()">
+              <option value="Nada consta">✅ Nada consta (Quitado)</option>
+              <option value="Pendente">⚠️ Pendente</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="check-card" id="cardCheckCursos">
+            <label>Cursos a Serem Liberados</label>
+            <select id="edCheckCursos" class="form-select form-select-sm fw-bold" onchange="atualizarCorChecks()">
+              <option value="OK">✅ OK (Todos liberados)</option>
+              <option value="Pendente">⚠️ Pendente</option>
+              <option value="Não se aplica">➖ Não se aplica</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="check-card" id="cardCheckPraticas">
+            <label>Práticas Profissionalizantes</label>
+            <select id="edCheckPraticas" class="form-select form-select-sm fw-bold" onchange="atualizarCorChecks()">
+              <option value="OK">✅ OK (Concluídas)</option>
+              <option value="Pendente">⚠️ Pendente</option>
+              <option value="Não se aplica">➖ Não se aplica</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="check-card" id="cardCheckNotas">
+            <label>Atualização das Notas / Médias</label>
+            <select id="edCheckNotas" class="form-select form-select-sm fw-bold" onchange="atualizarCorChecks()">
+              <option value="OK">✅ OK (Atualizadas)</option>
+              <option value="Pendente">⚠️ Pendente</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- CERTIFICADO E PRODUÇÃO -->
+      <div class="sec-title"><i class="fas fa-certificate me-1"></i> 3. Dados do Certificado (Integrado ao Emissor)</div>
+      <div class="row g-2">
+        <div class="col-md-4">
+          <label class="form-label fw-bold small mb-1">Tipo de Certificado</label>
+          <select id="edTipoCert" class="form-select form-select-sm">
+            <option value="">Selecione...</option>
+            <option value="Conclusão Normal">Conclusão Normal</option>
+            <option value="Desistência de Disciplina">Desistência de Disciplina</option>
+            <option value="Arte Nova (Com Fundo)">Arte Nova (Com Fundo)</option>
+            <option value="Arte Nova (Pré-Impresso)">Arte Nova (Pré-Impresso)</option>
+            <option value="Arte Antiga">Arte Antiga</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-bold small mb-1">Folha (FL)</label>
+          <input type="text" id="edFl" class="form-control form-control-sm" placeholder="Ex: 12">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">Nº do Certificado</label>
+          <input type="text" id="edNumCert" class="form-control form-control-sm fw-bold" placeholder="Ex: 345">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">Data de Impressão</label>
+          <input type="text" id="edDataImp" class="form-control form-control-sm" placeholder="DD/MM/AAAA">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-bold small mb-1">Situação de Produção</label>
+          <select id="edSitProd" class="form-select form-select-sm">
+            <option value="Aguardando Conferência">Aguardando Conferência</option>
+            <option value="Liberado para Impressão">Liberado para Impressão</option>
+            <option value="Em Produção">Em Produção</option>
+            <option value="Impresso / Pronto">Impresso / Pronto</option>
+            <option value="Entregue / Dispensado">Entregue / Dispensado</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-bold small mb-1">Tipo de Entrega</label>
+          <select id="edTipoEntrega" class="form-select form-select-sm">
+            <option value="">Selecione...</option>
+            <option value="Colação de Grau">Colação de Grau</option>
+            <option value="Retirada na Secretaria">Retirada na Secretaria</option>
+            <option value="Entrega Especial / Envio">Entrega Especial / Envio</option>
+            <option value="A definir">A definir</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- DATAS DE COLAÇÃO, ENTREGA E DISPENSA -->
+      <div class="sec-title"><i class="fas fa-calendar-alt me-1"></i> 4. Datas de Colação, Entrega e Dispensa</div>
+      <div class="row g-2">
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">Data Prevista Entrega</label>
+          <input type="date" id="edDataPrev" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">Horário Previsto</label>
+          <input type="time" id="edHoraPrev" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">Data de Colação</label>
+          <input type="date" id="edDataColacao" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">Data Dispensa / Entrega</label>
+          <input type="date" id="edDataDispensa" class="form-control form-control-sm">
+        </div>
+      </div>
+
+      <!-- OBSERVAÇÕES -->
+      <div class="sec-title"><i class="fas fa-comment-dots me-1"></i> 5. Observações Relevantes</div>
+      <textarea id="edObservacoes" class="form-control form-control-sm" rows="3" placeholder="Ex: Formatura próximo ano, falta prática de laboratório, mandou mensagem dia 15/12..."></textarea>
+    </div>
+
+    <div class="modal-footer-custom">
+      <button class="btn btn-sm btn-secondary fw-bold" onclick="fecharModalEdicao()">Cancelar</button>
+      <button class="btn btn-sm btn-educ-primary px-4 py-2" id="btnSalvarEdicao" onclick="salvarEdicaoModal()">
+        <i class="fas fa-save me-1"></i> Salvar na Planilha
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================================================
+  // COLE AQUI A URL DO WEB APP GERADA AO IMPLANTAR O Code.gs DOS FORMANDOS
+  // ==========================================================================
+  const URL_API_FORMANDOS = "COLE_AQUI_A_URL_DO_WEB_APP_DE_FORMANDOS";
+
+  const COLABORADORES = {
+    "1312892099": "Davi de Santana Felício",
+    "06082007": "Lorena Freitas de Oliveira",
+    "031792": "Wesley Luiz de Souza Santos",
+    "300820092795": "Daniel Guilherme Ferreira Neiva",
+    "223516": "Tysson Alejandro Pereira Santos",
+    "30082008": "Maria Clara César Santos"
+  };
+
+  let colaboradorLogado = null;
+  let listaFormandosCache = [];
+  let filtroAbaAtual = "TODOS";
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const salvo = sessionStorage.getItem("educ_formandos_colab");
+    if (salvo) {
+      colaboradorLogado = salvo;
+      ativarInterfaceLogada(false);
+    }
+  });
+
+  function verificarUrlConfigurada() {
+    if (!URL_API_FORMANDOS || URL_API_FORMANDOS.includes("COLE_AQUI")) {
+      Swal.fire({
+        title: "URL da API não configurada",
+        html: "Implante o <b>Code.gs</b> na sua nova planilha de Formandos e cole a URL gerada (<code>/exec</code>) na constante <b>URL_API_FORMANDOS</b> deste arquivo.",
+        icon: "warning",
+        confirmButtonColor: "#ff6b00"
+      });
+      return false;
+    }
+    return true;
+  }
+
+  function formatarDataBR(iso) {
+    if (!iso) return "-";
+    const s = String(iso).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+      const p = s.split("-");
+      return `${p[2]}/${p[1]}/${p[0]}`;
+    }
+    return s;
+  }
+
+  function badgeFaseHTML(aba) {
+    if (aba === "CERTIFICADOS ENTREGUES") return `<span class="fase-badge entregues"><i class="fas fa-check-circle"></i> Certificado Entregue</span>`;
+    if (aba === "TURMA QUE VAI SE FORMAR") return `<span class="fase-badge formar"><i class="fas fa-graduation-cap"></i> Turma que vai se Formar</span>`;
+    return `<span class="fase-badge finalizaram"><i class="fas fa-clock"></i> Finalizaram / Em Conferência</span>`;
+  }
+
+  function pillCheckHTML(label, valor) {
+    const v = (valor || "").toLowerCase();
+    if (v === "ok" || v === "nada consta") {
+      return `<span class="check-pill ok"><i class="fas fa-check"></i> ${label}: ${valor}</span>`;
+    }
+    if (v === "não se aplica") {
+      return `<span class="check-pill neutro"><i class="fas fa-minus"></i> ${label}: N/A</span>`;
+    }
+    return `<span class="check-pill pend"><i class="fas fa-exclamation-triangle"></i> ${label}: ${valor || "Pendente"}</span>`;
+  }
+
+  // ==========================================================================
+  // ÁREA ABERTA — CONSULTA POR NOME OU MATRÍCULA
+  // ==========================================================================
+  async function realizarConsultaPublica() {
+    if (!verificarUrlConfigurada()) return;
+    const termo = document.getElementById("inputBuscaPublica").value.trim();
+    if (termo.length < 2) {
+      Swal.fire({ title: "Digite mais caracteres", text: "Informe pelo menos 2 letras do nome ou o número da matrícula.", icon: "info", confirmButtonColor: "#ff6b00" });
+      return;
+    }
+
+    const box = document.getElementById("resultadoConsultaPublica");
+    const btn = document.getElementById("btnConsultaPublica");
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fas fa-spinner fa-spin me-1"></i> Buscando...`;
+    box.innerHTML = `<div class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin fa-2x text-warning mb-2"></i><br>Consultando situação...</div>`;
+
+    try {
+      const resp = await fetch(`${URL_API_FORMANDOS}?action=consultar&termo=${encodeURIComponent(termo)}&_t=${Date.now()}`);
+      const json = await resp.json();
+
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fas fa-search me-1"></i> Consultar`;
+
+      if (!json.sucesso) {
+        box.innerHTML = `<div class="alert alert-danger fw-bold text-center">Erro na consulta: ${json.msg || "Falha ao conectar"}</div>`;
+        return;
+      }
+
+      if (!json.resultados || json.resultados.length === 0) {
+        box.innerHTML = `
+          <div class="alert alert-warning text-center fw-bold py-4">
+            <i class="fas fa-search fa-2x mb-2 d-block"></i>
+            Nenhum aluno encontrado na lista de formandos para "<u>${termo}</u>".
+          </div>`;
+        return;
+      }
+
+      let html = `<div class="mb-2 small text-muted fw-bold">Encontrado(s) ${json.resultados.length} registro(s):</div>`;
+      json.resultados.forEach(a => {
+        const classeCard = a.aba === "CERTIFICADOS ENTREGUES" ? "fase-entregue" : (a.temPendencia ? "fase-pendencia" : "");
+        const certTexto = a.numeroCertificado
+          ? `Nº <b>${a.numeroCertificado}</b> ${a.fl ? `(FL ${a.fl})` : ""}`
+          : `<span class="text-muted">Ainda não emitido</span>`;
+
+        html += `
+          <div class="card-consulta-aluno ${classeCard}">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+              <div>
+                <h5 class="fw-bold mb-1" style="color: var(--escola-laranja);">${a.nome}</h5>
+                <div class="small text-secondary fw-semibold">
+                  Matrícula: <strong class="text-dark">${a.matricula}</strong> &nbsp;|&nbsp;
+                  Curso: <strong class="text-dark">${a.pacote || "-"}</strong> &nbsp;|&nbsp;
+                  Situação Matrícula: <strong class="text-dark">${a.statusMatricula || "Ativa"}</strong>
+                </div>
+              </div>
+              <div>${badgeFaseHTML(a.aba)}</div>
+            </div>
+
+            <div class="mb-3">
+              <div class="small fw-bold text-uppercase text-muted mb-2"><i class="fas fa-clipboard-check me-1"></i> Conferência de Requisitos:</div>
+              <div class="d-flex flex-wrap gap-2">
+                ${pillCheckHTML("Dados Cadastrais", a.checkDados)}
+                ${pillCheckHTML("Parcelas", a.checkParcelas)}
+                ${pillCheckHTML("Cursos a Liberar", a.checkCursos)}
+                ${pillCheckHTML("Práticas", a.checkPraticas)}
+                ${pillCheckHTML("Notas/Médias", a.checkNotas)}
+              </div>
+            </div>
+
+            <div class="row g-2">
+              <div class="col-md-3 col-6">
+                <div class="info-mini-box">
+                  <small>Certificado</small>
+                  <strong>${certTexto}</strong>
+                  <div class="small text-muted">${a.tipoCertificado || ""}</div>
+                </div>
+              </div>
+              <div class="col-md-3 col-6">
+                <div class="info-mini-box">
+                  <small>Situação / Impressão</small>
+                  <strong>${a.situacaoProducao || "Aguardando"}</strong>
+                  <div class="small text-muted">${a.dataImpressao ? "Impresso: " + a.dataImpressao : ""}</div>
+                </div>
+              </div>
+              <div class="col-md-3 col-6">
+                <div class="info-mini-box">
+                  <small>Colação / Previsão</small>
+                  <strong>${a.dataColacao ? "Colação: " + formatarDataBR(a.dataColacao) : (a.dataPrevistaEntrega ? "Prev.: " + formatarDataBR(a.dataPrevistaEntrega) : "A definir")}</strong>
+                  <div class="small text-muted">${a.tipoEntrega || ""} ${a.horarioPrevistoEntrega ? "• " + a.horarioPrevistoEntrega : ""}</div>
+                </div>
+              </div>
+              <div class="col-md-3 col-6">
+                <div class="info-mini-box">
+                  <small>Dispensa / Entrega</small>
+                  <strong>${a.dataDispensa ? formatarDataBR(a.dataDispensa) : "Pendente"}</strong>
+                  <div class="small text-muted">${a.ultimaAtualizacao ? "Atualiz.: " + a.ultimaAtualizacao : ""}</div>
+                </div>
+              </div>
+            </div>
+
+            ${a.observacoes ? `<div class="obs-destaque"><strong><i class="fas fa-info-circle text-warning me-1"></i> Observações:</strong> ${a.observacoes}</div>` : ""}
+          </div>`;
+      });
+
+      box.innerHTML = html;
+    } catch (err) {
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fas fa-search me-1"></i> Consultar`;
+      box.innerHTML = `<div class="alert alert-danger fw-bold text-center">Erro de conexão: ${err.message}</div>`;
+    }
+  }
+
+  // ==========================================================================
+  // LOGIN E CONTROLE DE ÁREAS
+  // ==========================================================================
+  function abrirModalLogin() {
+    if (colaboradorLogado) {
+      ativarInterfaceLogada(true);
+      return;
+    }
+    document.getElementById("inputCodigoLogin").value = "";
+    document.getElementById("msgErroLogin").innerText = "";
+    document.getElementById("modalLogin").classList.remove("oculto");
+    setTimeout(() => document.getElementById("inputCodigoLogin").focus(), 100);
+  }
+
+  function fecharModalLogin() {
+    document.getElementById("modalLogin").classList.add("oculto");
+  }
+
+  function realizarLogin() {
+    const cod = document.getElementById("inputCodigoLogin").value.trim();
+    if (COLABORADORES[cod]) {
+      colaboradorLogado = COLABORADORES[cod];
+      sessionStorage.setItem("educ_formandos_colab", colaboradorLogado);
+      fecharModalLogin();
+      ativarInterfaceLogada(true);
+    } else {
+      document.getElementById("msgErroLogin").innerText = "❌ Código incorreto. Tente novamente.";
+    }
+  }
+
+  function ativarInterfaceLogada(irParaRestrita) {
+    document.getElementById("badgeColaborador").innerHTML = `<i class="fas fa-user-check me-1"></i> ${colaboradorLogado}`;
+    document.getElementById("badgeColaborador").classList.remove("oculto");
+    document.getElementById("btnSairRestrita").classList.remove("oculto");
+
+    if (irParaRestrita) {
+      document.getElementById("areaAberta").classList.add("oculto");
+      document.getElementById("areaRestrita").classList.remove("oculto");
+      document.getElementById("btnIrRestrita").classList.add("oculto");
+      document.getElementById("btnVoltarConsulta").classList.remove("oculto");
+      carregarListaGestao();
+    }
+  }
+
+  function alternarParaAreaAberta() {
+    document.getElementById("areaRestrita").classList.add("oculto");
+    document.getElementById("areaAberta").classList.remove("oculto");
+    document.getElementById("btnVoltarConsulta").classList.add("oculto");
+    document.getElementById("btnIrRestrita").classList.remove("oculto");
+    document.getElementById("btnIrRestrita").innerHTML = `<i class="fas fa-tools me-1"></i> Voltar à Gestão`;
+  }
+
+  function sairRestrita() {
+    sessionStorage.removeItem("educ_formandos_colab");
+    colaboradorLogado = null;
+    document.getElementById("badgeColaborador").classList.add("oculto");
+    document.getElementById("btnSairRestrita").classList.add("oculto");
+    document.getElementById("btnVoltarConsulta").classList.add("oculto");
+    document.getElementById("btnIrRestrita").classList.remove("oculto");
+    document.getElementById("btnIrRestrita").innerHTML = `<i class="fas fa-lock me-1"></i> Área Restrita (Gestão)`;
+    document.getElementById("areaRestrita").classList.add("oculto");
+    document.getElementById("areaAberta").classList.remove("oculto");
+  }
+
+  // ==========================================================================
+  // ÁREA RESTRITA — LISTAGEM, FILTROS E SINCRONIZAÇÃO
+  // ==========================================================================
+  async function carregarListaGestao() {
+    if (!verificarUrlConfigurada()) return;
+    const tbody = document.getElementById("tbodyGestao");
+    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin me-2"></i> Carregando dados e cruzando com Certificados...</td></tr>`;
+
+    try {
+      const resp = await fetch(`${URL_API_FORMANDOS}?action=listarTodos&_t=${Date.now()}`);
+      const json = await resp.json();
+      if (!json.sucesso) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-danger fw-bold">Erro: ${json.msg}</td></tr>`;
+        return;
+      }
+      listaFormandosCache = json.dados || [];
+      atualizarKPIs();
+      renderizarTabelaGestao();
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-danger fw-bold">Erro de conexão: ${err.message}</td></tr>`;
+    }
+  }
+
+  function atualizarKPIs() {
+    const total = listaFormandosCache.length;
+    const fin = listaFormandosCache.filter(x => x.aba === "FINALIZARAM").length;
+    const tur = listaFormandosCache.filter(x => x.aba === "TURMA QUE VAI SE FORMAR").length;
+    const ent = listaFormandosCache.filter(x => x.aba === "CERTIFICADOS ENTREGUES").length;
+    const pend = listaFormandosCache.filter(x => x.temPendencia).length;
+
+    document.getElementById("kpiTotal").innerText = total;
+    document.getElementById("kpiFinalizaram").innerText = fin;
+    document.getElementById("kpiTurmaFormar").innerText = tur;
+    document.getElementById("kpiEntregues").innerText = ent;
+    document.getElementById("kpiComPendencias").innerText = pend;
+  }
+
+  function mudarFiltroAba(aba) {
+    filtroAbaAtual = aba;
+    document.querySelectorAll(".nav-pills-educ .nav-link").forEach(el => el.classList.remove("active"));
+    const mapId = {
+      "TODOS": "tab_TODOS",
+      "FINALIZARAM": "tab_FINALIZARAM",
+      "TURMA QUE VAI SE FORMAR": "tab_TURMA",
+      "CERTIFICADOS ENTREGUES": "tab_ENTREGUES",
+      "PENDENTES": "tab_PENDENTES"
+    };
+    const ativo = document.getElementById(mapId[aba]);
+    if (ativo) ativo.classList.add("active");
+    renderizarTabelaGestao();
+  }
+
+  function renderizarTabelaGestao() {
+    const tbody = document.getElementById("tbodyGestao");
+    const termo = (document.getElementById("filtroGestao").value || "").trim().toLowerCase();
+
+    const filtrados = listaFormandosCache.filter(item => {
+      if (filtroAbaAtual === "PENDENTES" && !item.temPendencia) return false;
+      if (filtroAbaAtual !== "TODOS" && filtroAbaAtual !== "PENDENTES" && item.aba !== filtroAbaAtual) return false;
+      if (termo) {
+        const tudo = `${item.matricula} ${item.nome} ${item.pacote} ${item.numeroCertificado} ${item.observacoes}`.toLowerCase();
+        if (!tudo.includes(termo)) return false;
+      }
+      return true;
+    });
+
+    if (filtrados.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">Nenhum formando encontrado neste filtro.</td></tr>`;
+      return;
+    }
+
+    let html = "";
+    filtrados.forEach(item => {
+      const pendHtml = item.temPendencia
+        ? item.pendenciasLista.map(p => `<span class="badge bg-danger me-1 mb-1">${p}</span>`).join("")
+        : `<span class="badge bg-success"><i class="fas fa-check"></i> Tudo OK</span>`;
+
+      const certHtml = item.numeroCertificado
+        ? `<div><strong class="text-dark">Nº ${item.numeroCertificado}</strong> ${item.fl ? `<span class="text-muted">(FL ${item.fl})</span>` : ""}</div>
+           <small class="text-muted">${item.dataImpressao || ""}</small>`
+        : `<span class="text-muted small">Não emitido</span>`;
+
+      const datasHtml = `
+        <div class="small"><strong>Col.:</strong> ${formatarDataBR(item.dataColacao)}</div>
+        <div class="small"><strong>Disp.:</strong> ${formatarDataBR(item.dataDispensa)}</div>
+      `;
+
+      html += `
+        <tr>
+          <td class="fw-bold" style="color: var(--escola-laranja);">${item.matricula}</td>
+          <td>
+            <div class="fw-bold text-dark">${item.nome}</div>
+            <small class="text-muted">${item.pacote || "-"}</small>
+          </td>
+          <td>${badgeFaseHTML(item.aba)}</td>
+          <td style="max-width: 190px;">${pendHtml}</td>
+          <td>${certHtml}</td>
+          <td>
+            <div class="fw-semibold small">${item.situacaoProducao || "-"}</div>
+            <small class="text-muted">${item.tipoEntrega || ""}</small>
+          </td>
+          <td>${datasHtml}</td>
+          <td style="max-width: 210px;"><div class="small text-secondary">${item.observacoes || "-"}</div></td>
+          <td class="text-center text-nowrap">
+            <button class="btn btn-sm btn-outline-dark me-1" title="Editar Ficha" onclick="abrirEdicaoPorMatricula('${item.matricula}')">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger" title="Excluir da Lista" onclick="confirmarExclusao('${item.matricula}', '${item.nome.replace(/'/g, "\\'")}')">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>`;
+    });
+
+    tbody.innerHTML = html;
+  }
+
+  async function sincronizarCertificados() {
+    if (!verificarUrlConfigurada()) return;
+    const btn = document.getElementById("btnSyncCert");
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fas fa-spinner fa-spin me-1"></i> Sincronizando...`;
+
+    try {
+      const resp = await fetch(URL_API_FORMANDOS, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ acao: "sincronizarCertificados" })
+      });
+      const json = await resp.json();
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fas fa-sync-alt me-1"></i> Sincronizar Certificados`;
+
+      if (json.sucesso) {
+        Swal.fire({
+          title: "Sincronização Concluída!",
+          html: `<b>${json.atualizados}</b> registro(s) atualizado(s) com dados da planilha de Certificados (total de ${json.totalCertificadosNaOrigem} emissões lidas).`,
+          icon: "success",
+          confirmButtonColor: "#ff6b00"
+        });
+        carregarListaGestao();
+      } else {
+        Swal.fire({ title: "Erro", text: json.msg, icon: "error", confirmButtonColor: "#ff6b00" });
+      }
+    } catch (err) {
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fas fa-sync-alt me-1"></i> Sincronizar Certificados`;
+      Swal.fire({ title: "Erro de Conexão", text: err.message, icon: "error", confirmButtonColor: "#ff6b00" });
+    }
+  }
+
+  // ==========================================================================
+  // PUXAR ALUNO DIRETAMENTE DA PLANILHA DE NOTAS
+  // ==========================================================================
+  async function abrirModalImportarNotas() {
+    if (!verificarUrlConfigurada()) return;
+    const { value: mat } = await Swal.fire({
+      title: "Puxar Aluno do Sistema de Notas",
+      input: "text",
+      inputLabel: "Digite a matrícula do aluno:",
+      inputPlaceholder: "Ex: 1620",
+      showCancelButton: true,
+      confirmButtonText: "Buscar",
+      cancelButtonText: "Cancelar",
+      confirmButtonColor: "#ff6b00"
+    });
+    if (!mat) return;
+
+    Swal.fire({ title: "Buscando nas planilhas...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    try {
+      const resp = await fetch(`${URL_API_FORMANDOS}?action=buscarNoNotas&matricula=${encodeURIComponent(mat.trim())}&_t=${Date.now()}`);
+      const json = await resp.json();
+      Swal.close();
+
+      if (json.jaNosFormandos && json.dadosFormandos) {
+        abrirModalEdicao(json.dadosFormandos, false);
+        Swal.fire({ toast: true, position: "top-end", icon: "info", title: "Aluno já estava na lista — aberto para edição.", showConfirmButton: false, timer: 2500 });
+        return;
+      }
+
+      if (json.alunoNotas) {
+        const a = json.alunoNotas;
+        const cert = json.certificado || {};
+        abrirModalEdicao({
+          matricula: a.matricula,
+          nome: a.nome,
+          pacote: a.pacote,
+          cpfAluno: a.cpfAluno,
+          nomeResponsavel: a.nomeResponsavel,
+          cpfResponsavel: a.cpfResponsavel,
+          dataInicio: a.dataInicio,
+          dataFim: a.dataFim,
+          statusMatricula: a.statusMatricula,
+          aba: "FINALIZARAM",
+          checkDados: "OK",
+          checkParcelas: "Nada consta",
+          checkCursos: "OK",
+          checkPraticas: "OK",
+          checkNotas: "OK",
+          tipoCertificado: cert.tipo || "",
+          fl: cert.fl || "",
+          numeroCertificado: cert.numero || "",
+          dataImpressao: cert.dataEmissao || "",
+          situacaoProducao: cert.numero ? "Impresso / Pronto" : "Aguardando Conferência"
+        }, true);
+      } else {
+        Swal.fire({ title: "Não encontrado", text: "Matrícula não localizada na planilha de Notas.", icon: "warning", confirmButtonColor: "#ff6b00" });
+      }
+    } catch (err) {
+      Swal.fire({ title: "Erro", text: err.message, icon: "error", confirmButtonColor: "#ff6b00" });
+    }
+  }
+
+  // ==========================================================================
+  // MODAL DE EDIÇÃO / SALVAMENTO
+  // ==========================================================================
+  function abrirEdicaoPorMatricula(matricula) {
+    const item = listaFormandosCache.find(x => String(x.matricula) === String(matricula));
+    if (item) abrirModalEdicao(item, false);
+  }
+
+  function abrirModalEdicao(d, ehNovo) {
+    document.getElementById("tituloModalEdicao").innerHTML = ehNovo
+      ? `<i class="fas fa-user-plus text-warning me-2"></i> Incluir Aluno nos Formandos`
+      : `<i class="fas fa-user-edit text-warning me-2"></i> Editar Formando — ${d.nome}`;
+    document.getElementById("subtituloModalEdicao").innerText = ehNovo
+      ? "Dados puxados do sistema de Notas. Confira o check-in e salve."
+      : `Última atualização: ${d.ultimaAtualizacao || "-"} por ${d.colaborador || "-"}`;
+
+    document.getElementById("edMatricula").value = d.matricula || "";
+    document.getElementById("edNome").value = d.nome || "";
+    document.getElementById("edPacote").value = d.pacote || "";
+    document.getElementById("edCpfAluno").value = d.cpfAluno || "";
+    document.getElementById("edResponsavel").value = d.nomeResponsavel || "";
+    document.getElementById("edCpfResp").value = d.cpfResponsavel || "";
+    document.getElementById("edStatusMat").value = d.statusMatricula || "Ativa";
+    document.getElementById("edDataIni").value = d.dataInicio || "";
+    document.getElementById("edDataFim").value = d.dataFim || "";
+    document.getElementById("edAba").value = d.aba || "FINALIZARAM";
+
+    document.getElementById("edCheckDados").value = d.checkDados || "Pendente";
+    document.getElementById("edCheckParcelas").value = d.checkParcelas || "Pendente";
+    document.getElementById("edCheckCursos").value = d.checkCursos || "Pendente";
+    document.getElementById("edCheckPraticas").value = d.checkPraticas || "Pendente";
+    document.getElementById("edCheckNotas").value = d.checkNotas || "Pendente";
+
+    document.getElementById("edTipoCert").value = d.tipoCertificado || "";
+    document.getElementById("edFl").value = d.fl || "";
+    document.getElementById("edNumCert").value = d.numeroCertificado || "";
+    document.getElementById("edDataImp").value = d.dataImpressao || "";
+    document.getElementById("edSitProd").value = d.situacaoProducao || "Aguardando Conferência";
+    document.getElementById("edTipoEntrega").value = d.tipoEntrega || "";
+
+    document.getElementById("edDataPrev").value = d.dataPrevistaEntrega || "";
+    document.getElementById("edHoraPrev").value = d.horarioPrevistoEntrega || "";
+    document.getElementById("edDataColacao").value = d.dataColacao || "";
+    document.getElementById("edDataDispensa").value = d.dataDispensa || "";
+    document.getElementById("edObservacoes").value = d.observacoes || "";
+
+    atualizarCorChecks();
+    document.getElementById("modalEdicao").classList.remove("oculto");
+  }
+
+  function fecharModalEdicao() {
+    document.getElementById("modalEdicao").classList.add("oculto");
+  }
+
+  function atualizarCorChecks() {
+    const pares = [
+      ["edCheckDados", "cardCheckDados"],
+      ["edCheckParcelas", "cardCheckParcelas"],
+      ["edCheckCursos", "cardCheckCursos"],
+      ["edCheckPraticas", "cardCheckPraticas"],
+      ["edCheckNotas", "cardCheckNotas"]
+    ];
+    pares.forEach(([selId, cardId]) => {
+      const val = document.getElementById(selId).value;
+      const card = document.getElementById(cardId);
+      card.classList.remove("is-ok", "is-pend");
+      if (val === "OK" || val === "Nada consta") card.classList.add("is-ok");
+      else if (val === "Pendente") card.classList.add("is-pend");
+    });
+  }
+
+  async function salvarEdicaoModal() {
+    const mat = document.getElementById("edMatricula").value.trim();
+    const nome = document.getElementById("edNome").value.trim();
+    if (!mat || !nome) {
+      Swal.fire({ title: "Atenção", text: "Matrícula e Nome são obrigatórios.", icon: "warning", confirmButtonColor: "#ff6b00" });
+      return;
+    }
+
+    const btn = document.getElementById("btnSalvarEdicao");
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fas fa-spinner fa-spin me-1"></i> Salvando...`;
+
+    const dados = {
+      matricula: mat,
+      nome: nome,
+      pacote: document.getElementById("edPacote").value.trim(),
+      cpfAluno: document.getElementById("edCpfAluno").value.trim(),
+      nomeResponsavel: document.getElementById("edResponsavel").value.trim(),
+      cpfResponsavel: document.getElementById("edCpfResp").value.trim(),
+      statusMatricula: document.getElementById("edStatusMat").value.trim(),
+      dataInicio: document.getElementById("edDataIni").value,
+      dataFim: document.getElementById("edDataFim").value,
+      aba: document.getElementById("edAba").value,
+      checkDados: document.getElementById("edCheckDados").value,
+      checkParcelas: document.getElementById("edCheckParcelas").value,
+      checkCursos: document.getElementById("edCheckCursos").value,
+      checkPraticas: document.getElementById("edCheckPraticas").value,
+      checkNotas: document.getElementById("edCheckNotas").value,
+      tipoCertificado: document.getElementById("edTipoCert").value,
+      fl: document.getElementById("edFl").value.trim(),
+      numeroCertificado: document.getElementById("edNumCert").value.trim(),
+      dataImpressao: document.getElementById("edDataImp").value.trim(),
+      situacaoProducao: document.getElementById("edSitProd").value,
+      tipoEntrega: document.getElementById("edTipoEntrega").value,
+      dataPrevistaEntrega: document.getElementById("edDataPrev").value,
+      horarioPrevistoEntrega: document.getElementById("edHoraPrev").value,
+      dataColacao: document.getElementById("edDataColacao").value,
+      dataDispensa: document.getElementById("edDataDispensa").value,
+      observacoes: document.getElementById("edObservacoes").value.trim()
+    };
+
+    try {
+      const resp = await fetch(URL_API_FORMANDOS, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          acao: "salvarFormando",
+          colaborador: colaboradorLogado || "Equipe Educ",
+          dados: dados
+        })
+      });
+      const json = await resp.json();
+
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fas fa-save me-1"></i> Salvar na Planilha`;
+
+      if (json.sucesso) {
+        fecharModalEdicao();
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: `Registro ${json.acaoRealizada} na aba "${json.aba}"!`,
+          showConfirmButton: false,
+          timer: 3000
+        });
+        carregarListaGestao();
+      } else {
+        Swal.fire({ title: "Erro ao Salvar", text: json.msg, icon: "error", confirmButtonColor: "#ff6b00" });
+      }
+    } catch (err) {
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fas fa-save me-1"></i> Salvar na Planilha`;
+      Swal.fire({ title: "Erro de Conexão", text: err.message, icon: "error", confirmButtonColor: "#ff6b00" });
+    }
+  }
+
+  async function confirmarExclusao(matricula, nome) {
+    const res = await Swal.fire({
+      title: "Remover da Lista de Formandos?",
+      html: `Deseja remover <b>${nome}</b> (Matrícula ${matricula}) da planilha de Formandos?<br><small class="text-muted">Isso não afeta as notas nem os certificados do aluno.</small>`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#c62828",
+      cancelButtonColor: "#6c757d",
+      confirmButtonText: "Sim, remover",
+      cancelButtonText: "Cancelar"
+    });
+    if (!res.isConfirmed) return;
+
+    try {
+      const resp = await fetch(URL_API_FORMANDOS, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ acao: "excluirFormando", matricula: matricula })
+      });
+      const json = await resp.json();
+      if (json.sucesso) {
+        Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Removido com sucesso!", showConfirmButton: false, timer: 2500 });
+        carregarListaGestao();
+      } else {
+        Swal.fire({ title: "Erro", text: json.msg || "Não foi possível remover.", icon: "error", confirmButtonColor: "#ff6b00" });
+      }
+    } catch (err) {
+      Swal.fire({ title: "Erro de Conexão", text: err.message, icon: "error", confirmButtonColor: "#ff6b00" });
+    }
+  }
+
+  function exportarCSV() {
+    if (!listaFormandosCache.length) return;
+    let csv = "\uFEFFAba;Matrícula;Aluno;Pacote;CPF Aluno;Responsável;Dados;Parcelas;Cursos a Liberar;Práticas;Notas/Médias;Tipo Cert.;FL;Nº Cert.;Data Impressão;Situação Produção;Tipo Entrega;Prev. Entrega;Horário;Data Colação;Data Dispensa;Observações\n";
+    listaFormandosCache.forEach(a => {
+      const clean = v => String(v || "").replace(/;/g, ",").replace(/\n/g, " ");
+      csv += [
+        a.aba, a.matricula, a.nome, a.pacote, a.cpfAluno, a.nomeResponsavel || "Próprio Aluno",
+        a.checkDados, a.checkParcelas, a.checkCursos, a.checkPraticas, a.checkNotas,
+        a.tipoCertificado, a.fl, a.numeroCertificado, a.dataImpressao, a.situacaoProducao,
+        a.tipoEntrega, formatarDataBR(a.dataPrevistaEntrega), a.horarioPrevistoEntrega,
+        formatarDataBR(a.dataColacao), formatarDataBR(a.dataDispensa), a.observacoes
+      ].map(clean).join(";") + "\n";
+    });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Gestao_Formandos_Educ.csv";
+    link.click();
+  }
+</script>
+</body>
+</html>
